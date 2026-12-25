@@ -1,4 +1,5 @@
 """Export a bookmarked interval. All intermediate files live in one job directory."""
+import json
 import os
 import subprocess
 import tempfile
@@ -77,6 +78,20 @@ def first_video_packet(probe, file):
         return ""
 
 
+def aac_layout_options(probe, file):
+    # Some AAC program configurations decode as six unnamed channels. The
+    # AAC encoder requires a layout; use 5.1 only as a fallback for these files.
+    info = command(probe, ["-v", "error", "-select_streams", "a:0", "-show_entries",
+                           "stream=codec_name,channels,channel_layout", "-of", "json", file])
+    streams = json.loads(info).get("streams", [])
+    if streams:
+        audio = streams[0]
+        if (audio.get("codec_name") == "aac" and audio.get("channels") == 6
+                and audio.get("channel_layout") in (None, "", "unknown")):
+            return ["-ch_layout:a", "5.1"]
+    return []
+
+
 def render(ffmpeg, source, target, start_ms, end_ms, mode, gif_settings=("640", "", "15"),
            video_settings=VIDEO_DEFAULTS):
     if not 0 <= start_ms < end_ms:
@@ -115,6 +130,7 @@ def render(ffmpeg, source, target, start_ms, end_ms, mode, gif_settings=("640", 
                 command(ffmpeg, [*common, "-i", rough, "-filter_complex", edit, "-map", "[out]",
                                  "-an", "-loop", "0", result])
             else:
+                options.extend(aac_layout_options(probe, rough))
                 command(ffmpeg, [*common, "-i", rough, "-map", "0:V:0", "-map", "0:a:0?",
                                  "-vf", f"settb=AVTB,trim={trim},setpts=PTS-({offset})/TB",
                                  "-af", f"atrim={trim},asetpts=PTS-({offset})/TB", *options, result])

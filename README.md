@@ -4,7 +4,7 @@ Tuan Mark Cutter 是 Windows 版 PotPlayer 的书签剪辑插件。在播放窗�
 
 [下载 Windows 安装包（0.8.1）](https://github.com/TuanAMV/Tuan-Mark-Cutter/releases/download/v0.8.1/Tuan-Mark-Cutter-0.8.1-Setup.exe) · [查看所有版本](https://github.com/TuanAMV/Tuan-Mark-Cutter/releases)
 
-这个目录包含插件的完整项目源码、Python 构建依赖清单和打包脚本。备份或迁移时复制整个目录即可。重新构建时，按下文准备 Windows 编译工具和 FFmpeg。
+移动项目时，请连同隐藏的 `.git`、`vendor/` 和 `dist/` 一起移动整个项目目录。`dist/` 下的安装包可直接使用。`build/` 仅存放临时构建文件，迁移时可以跳过。本地构建已包含六声道 AAC 布局无法识别时的精确导出修复。
 
 ## 安装和使用
 
@@ -37,29 +37,29 @@ Tuan Mark Cutter 是 Windows 版 PotPlayer 的书签剪辑插件。在播放窗�
 | [presets.inc](presets.inc) | 参数界面切换、输入校验、预设保存和读取。 |
 | [worker.py](worker.py) | 接收页面任务，解析视频名称、生成输出路径并调用导出逻辑。 |
 | [render.py](render.py) | FFmpeg 命令、关键帧处理、精确裁切、视频与 GIF 编码、临时文件清理。 |
-| [vid_cut_8.py](vid_cut_8.py)、[vid_cut_potplayer.py](vid_cut_potplayer.py) | 插件复用的作品名、集数解析、标签和文件命名规则。 |
-| [potplayer_bookmarks.py](potplayer_bookmarks.py)、[ffmpeg_runtime.py](ffmpeg_runtime.py) | 共用的播放器通信与 FFmpeg 查找逻辑。插件导出时由 worker 直接调用随附的 FFmpeg。 |
+| [naming.py](naming.py) | 作品名、集数解析、标签和文件命名规则。 |
+| [potplayer_bookmarks.py](potplayer_bookmarks.py) | 导出前向 PotPlayer 确认正在播放的文件。 |
 | [Setup.cs](Setup.cs) | Windows 安装器、播放器路径检测、安装目录输入和菜单名称更新。 |
-| [build.py](build.py)、[requirements-build.txt](requirements-build.txt) | 编译 x86 / x64 DLL，打包后台程序并生成安装包。 |
+| [build.cmd](build.cmd)、[build.py](build.py)、[requirements-build.txt](requirements-build.txt) | 创建构建环境，编译 x86 / x64 DLL，打包后台程序并生成安装包。 |
 
 ## 从源码构建
 
 在 64 位 Windows 上准备以下工具。Python 依赖的版本记录在 `requirements-build.txt`。
 
-- Python 3.11，包含 Tcl/Tk 和标准库 `venv`。
+- 64 位 Python 3.11，包含标准库 `venv`。可使用 `py -3.11` 或 `python` 启动。
 - Visual Studio 2022 或其 Build Tools，安装「使用 C++ 的桌面开发」、MSVC x86 / x64 工具链和 Windows SDK。构建脚本使用开发者终端的 `VSINSTALLDIR` 或 Visual Studio Installer 的 `vswhere` 查找工具链，支持自定义安装位置。
 - .NET Framework 4.x 的 64 位 C# 编译器，脚本使用 `%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`。
-- 将同一套 FFmpeg 的 `ffmpeg.exe` 和 `ffprobe.exe` 放在同一目录并加入 `PATH`。视频导出需要 `libx264`、`libx265` 和 AAC 编码器。使用动态链接版时，将运行所需的 DLL 也放在这两个程序旁边。
+- 本地目录的 `vendor/ffmpeg/` 包含 FFmpeg、ffprobe 及所需 DLL，`vendor/wheels/` 包含离线 Python 构建依赖。两者随本地目录移动，不在 Git 中。若只克隆了源码，请把配套的 FFmpeg 和 ffprobe 放入 `vendor/ffmpeg/` 或加入 `PATH`，并联网安装 Python 依赖。
+
+打包插件直接使用 FFmpeg 可执行文件，无需下载第三方源码包。如需自行编译 FFmpeg，见[第三方组件与许可证](THIRD_PARTY_LICENSES.md)。
 
 在本目录打开 PowerShell，执行：
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
-.\.venv\Scripts\python.exe build.py
+.\build.cmd
 ```
 
-构建结束后，使用 `dist\Tuan-Mark-Cutter-0.8.1-Setup.exe` 安装或分发。构建脚本从扩展入口的 `GetVersion()` 读取版本号。`dist\PotPlayerPlugin\Extension\` 是打包前的插件文件，`build\` 是编译中间目录。备份源码时可以跳过 `.venv\`、`build\`、`dist\` 和 `__pycache__\`。
+构建结束后，使用 `dist\Tuan-Mark-Cutter-0.8.1-Setup.exe` 安装或分发。构建脚本从扩展入口的 `GetVersion()` 读取版本号。`build\PotPlayerPlugin\Extension\` 是打包前的插件文件。
 
 ## 版权与许可
 

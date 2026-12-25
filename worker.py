@@ -2,18 +2,9 @@
 import sys
 from pathlib import Path
 
+from naming import output_filename, parse_episode_info, parse_title
 from potplayer_bookmarks import playing_file
-from vid_cut_8 import SimpleVideoCutter
-from vid_cut_potplayer import BookmarkCutter
 from render import COPY_FORMATS, PRECISE_FORMATS, VIDEO_DEFAULTS, render
-
-
-class Value:
-    def __init__(self, value):
-        self.value = value
-
-    def get(self):
-        return self.value
 
 
 def clean(value):
@@ -24,21 +15,14 @@ def run(player, request):
     args = request.read_text(encoding="utf-16").splitlines()
     if args[0] == "read":
         video = Path(args[1])
-        parser = SimpleVideoCutter.__new__(SimpleVideoCutter)
-        episode = parser._parse_episode_info(video.stem)
-        title = parser._parse_title(video.stem, episode)
-        return [video, title, episode]
+        return [video, parse_title(video.stem), parse_episode_info(video.stem)]
     _, source, start, end, folder, mode, fmt, width, height, fps, *fields = args
     if len(fields) not in (4, 8) or not folder:
         raise ValueError("请选择输出目录。")
     video = Path(source)
     if playing_file(player) != video:
         raise ValueError("播放文件已切换，请重新读取书签。")
-    model = BookmarkCutter.__new__(BookmarkCutter)
-    model.video_path = Value(source)
-    model.abbreviations = SimpleVideoCutter.ABBREVIATIONS
-    model.box1_var, model.box2_var, model.box3_var, model.box4_var = map(Value, fields[:4])
-    name = model.generate_output_filename(int(start))
+    name = output_filename(video, int(start), *fields[:4])
     if mode not in ("copy", "precise") or fmt not in (COPY_FORMATS if mode == "copy" else PRECISE_FORMATS):
         raise ValueError("不支持的模式或输出格式。")
     target = Path(folder) / (name if fmt == "source" else Path(name).with_suffix("." + fmt).name)

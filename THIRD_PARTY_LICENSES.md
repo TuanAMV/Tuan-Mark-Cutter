@@ -11,7 +11,6 @@ Tuan Mark Cutter 的原创部分采用 Apache-2.0。下列组件由各自作者�
 | Babelfish 0.6.1、Rebulk 6.0.3 | 文件名解析依赖。[Babelfish 许可](licenses/Babelfish.txt) · [Rebulk 许可](licenses/Rebulk.txt) |
 | python-dateutil 4.0.0、tzdata 2026.6 | 日期与时区数据。[dateutil 许可](licenses/dateutil.txt) · [tzdata 声明](licenses/tzdata.txt) · [tzdata 许可](licenses/tzdata-Apache-2.0.txt) |
 | pywin32 312 | Windows 接口和 COM 支持。[Win32 许可](licenses/pywin32-win32.txt) · [COM 许可](licenses/pywin32-com.txt) |
-| Tcl/Tk 8.6.12、tkinterdnd2 0.7.0、TkDND | 后台程序打包的 Tk 依赖。[Tcl](licenses/Tcl.txt) · [Tk](licenses/Tk.txt) · [tkinterdnd2](licenses/tkinterdnd2.txt) · [TkDND](licenses/tkdnd.txt) |
 | Microsoft Visual C++ Runtime | CPython 运行所需的 Microsoft 可再发行组件，由 Microsoft 提供。[Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) |
 
 0.8.1 的 Windows 安装包附带 FFmpeg 8.1.4 的 `win64-gpl-shared` 构建。FFmpeg、ffprobe 及其 DLL 来自同一个[上游二进制包](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/autobuild-2026-12-02-15-56)，该 ZIP 的 SHA-256 是 `6475df1ecddce19fe6da86b0f69e4ae9623e5403ba6919daa229929338b9dd58`。完整上游构建脚本和补丁固定在 [451e14d](https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/451e14d68f79cb7aa7916ff7f50961fc306ffb1f)。[本项目 0.8.1 Release](https://github.com/TuanAMV/Tuan-Mark-Cutter/releases/tag/v0.8.1) 提供 FFmpeg 源码、构建脚本及依赖源码，与安装包一同下载。

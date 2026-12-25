@@ -8,13 +8,13 @@ import zipfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
-stage = root / "dist/PotPlayerPlugin"
+stage = root / "build/PotPlayerPlugin"
 ext = stage / "Extension"
 assets = ext / "BookmarkCut"
 lib = ext / "Lib"
 search = ext / "Playback/Statistics"
 work = root / "build/native-potcut"
-for folder in (work, assets, search, lib):
+for folder in (work, assets, search, lib, root / "dist"):
     folder.mkdir(parents=True, exist_ok=True)
 
 name = "PlaybackStatistics - BookmarkCut.as"
@@ -68,14 +68,15 @@ cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--onef
        "--version-file", str(worker_version),
        "--icon", str(root / "12.ico"),
        "--name", "BookmarkCutWorker", "--paths", str(root), "--specpath", str(work), "--distpath", str(assets),
-       "--workpath", str(work), "--hidden-import", "win32com.client", "--hidden-import", "win32com.server.util"]
+       "--workpath", str(work)]
 for package in ("guessit", "babelfish", "rebulk"):
     cmd.extend(("--collect-all", package))
 subprocess.run(cmd+[str(root/"worker.py")], cwd=root, check=True)
-ffmpeg_path = shutil.which("ffmpeg.exe")
-if not ffmpeg_path or not Path(ffmpeg_path).with_name("ffprobe.exe").is_file():
-    sys.exit("请将同时包含 ffmpeg.exe 和 ffprobe.exe 的目录加入 PATH。")
-ffmpeg = Path(ffmpeg_path)
+ffmpeg = root / "vendor/ffmpeg/ffmpeg.exe"
+if not ffmpeg.parent.exists():
+    ffmpeg = Path(shutil.which("ffmpeg.exe") or "ffmpeg.exe").resolve()
+if not ffmpeg.is_file() or not ffmpeg.with_name("ffprobe.exe").is_file():
+    sys.exit("请在 vendor/ffmpeg 中放入配套的 ffmpeg.exe 和 ffprobe.exe，或将其目录加入 PATH。")
 shutil.copy2(ffmpeg, assets/"ffmpeg.exe")
 shutil.copy2(ffmpeg.with_name("ffprobe.exe"), assets/"ffprobe.exe")
 runtime_dlls = sorted(ffmpeg.parent.glob("*.dll"))
@@ -106,5 +107,5 @@ subprocess.run([str(csc), "/nologo", "/target:winexe", "/codepage:65001", "/r:Sy
                 "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll",
                 f"/win32manifest:{manifest}", f"/win32icon:{root / '12.ico'}", f"/resource:{work / 'Plugin.zip'},Plugin.zip",
                 f"/out:{installer}", str(root/"Setup.cs"), str(assembly_info)], check=True)
-shutil.copy2(installer, installer.with_name("InstallPotPlayerBookmarkCut.exe"))
+print(f"安装包：{installer}")
 
